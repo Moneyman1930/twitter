@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Image Carousel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f4f4f4;
+      gap: 20px;
+    }
+
+    .carousel {
+      position: relative;
+      width: 600px;
+      max-width: 90%;
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      display: none; /* hidden until images are uploaded */
+    }
+
+    .slides {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .slides img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      font-size: 18px;
+      border-radius: 50%;
+    }
+
+    .prev { left: 10px; }
+    .next { right: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- File input for user -->
+  <input type="file" id="fileInput" multiple accept="image/*">
+
+  <div class="carousel" id="carousel">
+    <div class="slides" id="slides"></div>
+    <button class="btn prev" onclick="moveSlide(-1)">❮</button>
+    <button class="btn next" onclick="moveSlide(1)">❯</button>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const slidesContainer = document.getElementById("slides");
+    const carousel = document.getElementById("carousel");
+
+    let currentIndex = 0;
+
+    fileInput.addEventListener("change", (event) => {
+      const files = event.target.files;
+      slidesContainer.innerHTML = ""; // clear previous slides
+
+      if (files.length > 0) {
+        Array.from(files).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = document.createElement("img");
+            img.src = e.target.result;
+            slidesContainer.appendChild(img);
+          };
+          reader.readAsDataURL(file);
+        });
+
+        carousel.style.display = "block"; 
+        currentIndex = 0;
+        slidesContainer.style.transform = `translateX(0%)`;
+      }
+    });
+
+    function moveSlide(step) {
+      const total = slidesContainer.children.length;
+      if (total === 0) return;
+
+      currentIndex = (currentIndex + step + total) % total;
+      slidesContainer.style.transform = `translateX(-${currentIndex * 100}%)`;
+    }
+  </script>
+
+</body>
+</html>
